@@ -1,0 +1,1 @@
+dvips -o - -O0.0in,0.4in -Pcmz -Pamz paper | ps2pdf13 - paper.pdf

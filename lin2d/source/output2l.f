@@ -1,0 +1,96 @@
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C     subroutine OUTPUT 
+C     - plot output
+C     - programmed by W.R. Hwang, 03-01-2005, RMP, GSNU
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C
+      SUBROUTINE OUTPUT (ITSTEP,
+     .                   NUMNOD,NUMELE,
+     .                   IELNOD,NADJEL,IADJEL,
+     .                   IEQNOD,IEQELE,
+     .                   NX,NY,XLAYBD,YLAYBD,
+     .                   XCORD,YCORD,
+     .                   IBCNUM,BCLTS,
+     .                   VISCA,PLCOEF,
+     .                   FORCE,TNDSRT,TELSRT)
+      IMPLICIT NONE
+C  
+      INCLUDE 'include.h'
+C
+      INTEGER ITSTEP
+C
+      INTEGER NUMNOD,NUMELE,NX,NY,
+     .        IELNOD(MXELE,4),NADJEL(MXNOD),IADJEL(MXNOD,4),
+     .        IEQNOD(MXNOD,2),IEQELE(MXELE),
+     .        IBCNUM
+C
+      DOUBLE PRECISION XCORD(MXNOD),YCORD(MXNOD),BCLTS(2,2),
+     .                 VISCA,PLCOEF,FORCE(MXEQN),
+     .                 TNDSRT(MXNOD),TELSRT(MXNOD),
+     .                 XLAYBD(0:MXNX),YLAYBD(0:MXNY)
+C
+      INTEGER INOD,IEQ,IEL,ICP,J,IEQ1,IEQ2,IX,IY,JEL
+      DOUBLE PRECISION DUM0,DUM1,DUMX,DUMY,XDUM,YDUM
+      DOUBLE PRECISION PRENOD(MXNOD)
+C
+      CHARACTER FMAT*7
+      CHARACTER AFILE*4
+      INTEGER IIDUM,IJDUM,JJDUM,JKDUM,KKDUM,MMDUM
+C
+C....<set file number: maximum number = 9999>
+C
+      IIDUM=INT(ITSTEP/1000)
+      AFILE(1:1)=CHAR(IIDUM+48)
+      IJDUM=MOD(ITSTEP,1000)
+      JJDUM=INT(IJDUM/100)
+      AFILE(2:2)=CHAR(JJDUM+48)
+      JKDUM=MOD(IJDUM,100)
+      KKDUM=INT(JKDUM/10)
+      AFILE(3:3)=CHAR(KKDUM+48)
+      MMDUM=MOD(ITSTEP,10)
+      AFILE(4:4)=CHAR(MMDUM+48)
+C
+C....<evaluation of nodal pressure>
+C
+      DO INOD=1,NUMNOD
+C
+         PRENOD(INOD)=0d0
+C
+         DO IEL=1,NADJEL(INOD)
+            JEL=IADJEL(INOD,IEL)
+            IEQ=IEQELE(JEL)
+            PRENOD(INOD)=PRENOD(INOD)-FORCE(IEQ)
+         ENDDO
+C
+         PRENOD(INOD)=PRENOD(INOD)/DBLE(NADJEL(INOD))
+C
+      ENDDO
+c
+      do iel=1,numele
+         print*,iel, force(ieqele(iel))
+      enddo
+C
+C....<writing matlab file>
+C
+      FMAT(1:3)='mat'
+      FMAT(4:7)=AFILE
+      OPEN (UNIT=15,FILE=FMAT)
+C
+      DO INOD=1,NUMNOD
+         IEQ1=IEQNOD(INOD,1)
+         IEQ2=IEQNOD(INOD,2)
+C
+         WRITE(15,201) INOD,XCORD(INOD),YCORD(INOD),
+     .      FORCE(IEQ1),FORCE(IEQ2),TNDSRT(INOD),
+     .      PRENOD(INOD)
+C
+      ENDDO
+C
+201   FORMAT(I6,6(1X,E13.7))
+C
+      CLOSE(15)
+C
+      RETURN
+      END
+C
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012

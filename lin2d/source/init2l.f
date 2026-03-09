@@ -1,0 +1,81 @@
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C     subroutine INIT 
+C     - initialization of variables
+C     - programmed by W.R. Hwang, 03-01-2005, RMP, GSNU
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C
+      SUBROUTINE INIT (IELNOD,XLAYBD,YLAYBD,XCORD,YCORD,
+     .                 NADJEL,IADJEL,IEQNOD,IEQELE,
+     .                 NPBC,UX,UY,BCLTS,
+     .                 SF,WT,VPREV)
+      IMPLICIT NONE
+C
+      INCLUDE 'include.h'
+C
+      INTEGER IELNOD(MXELE,4),NADJEL(MXNOD),IADJEL(MXNOD,4)
+      DOUBLE PRECISION XLAYBD(0:MXNX),YLAYBD(0:MXNY),
+     .                 XCORD(MXNOD),YCORD(MXNOD)
+C
+      INTEGER IEQNOD(MXNOD,2),IEQELE(MXELE)
+C
+      INTEGER NPBC(MXNOD)
+C
+      DOUBLE PRECISION UX(MXNOD),UY(MXNOD),BCLTS(2,2)
+C
+      DOUBLE PRECISION SF(3,4,NUMQPT),WT(NUMQPT)
+C
+      DOUBLE PRECISION VPREV(MXEQN)    
+C
+      INTEGER I,J,K
+C
+      DO I=1,MXELE
+         IEQELE(I)=0
+         DO J=1,4
+            IELNOD(I,J)=0
+         ENDDO
+      ENDDO
+C
+      DO I=0,MXNX
+         XLAYBD(I)=0d0
+      ENDDO
+      DO I=0,MXNY
+         YLAYBD(I)=0d0
+      ENDDO
+C
+      DO I=1,MXNOD
+         XCORD(I)=0d0
+         YCORD(I)=0d0
+         NADJEL(I)=0
+         IEQNOD(I,1)=0
+         IEQNOD(I,2)=0
+         NPBC(I)=0
+         UX(I)=0d0
+         UY(I)=0d0
+         DO J=1,4
+            IADJEL(I,J)=0
+         ENDDO
+      ENDDO
+C
+      DO I=1,MXEQN
+         VPREV(I)=0d0
+      ENDDO
+C
+      DO I=1,NUMQPT
+         WT(I)=0d0
+         DO J=1,3
+            DO K=1,4
+               SF(J,K,I)=0d0
+            ENDDO
+         ENDDO
+      ENDDO
+C
+      DO I=1,2
+         DO J=1,2
+            BCLTS(I,J)=0d0
+         ENDDO
+      ENDDO
+C
+      RETURN
+      END
+C
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012

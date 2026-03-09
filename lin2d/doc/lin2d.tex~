@@ -1,0 +1,1196 @@
+\documentclass[11pt]{article}
+ 
+\usepackage{amsmath}
+\usepackage{epsf}
+\usepackage{a4wide}
+\pagestyle{plain}
+\renewcommand{\baselinestretch}{1.21}
+
+\renewcommand{\vec}[1]{\boldsymbol{#1}}
+
+% Line spacing
+% spacing       10pt    11pt    12pt
+% one half      1.25    1.21    1.24
+% double        1.67    1.62    1.66
+ 
+\begin{document}
+ 
+\begin{flushleft}
+\textsf{Practical Finite Element Method for Computational Rheology}\\
+\textsf{06-01-2005, Wook Ryol Hwang, RMP, GSNU}
+\end{flushleft}
+ 
+\begin{center}
+\Large\sf{Program `LIN2D'}
+\end{center}
+ 
+\tableofcontents
+
+\clearpage
+\newpage
+
+\section{FE formulation and discretization}
+\subsection{FE formulation}
+\subsubsection{Strong form}
+\begin{itemize}
+\item Governing equations (Dirichlet problem)
+%
+\begin{equation}
+\label{eq:stoke}
+\nabla\cdot\boldsymbol{\sigma}=0,
+\quad \textrm{in}\ \Omega\backslash P(t)
+\end{equation}
+%
+\begin{equation}
+\label{eq:incomp}
+\nabla\cdot\vec{u}=0,\quad \textrm{in}\ \Omega\backslash P(t)
+\end{equation}
+%
+\item Boundary conditions
+%
+\begin{equation}
+\label{eq:bc1}
+\vec{u}=\vec{u}_{\Gamma}, \quad \textrm{on}\ \Gamma
+\end{equation}
+%
+\begin{equation}
+\label{eq:bccomp}
+\int_{\Gamma}\vec{u}_{\Gamma}\cdot\vec{n}\mathrm\ {d}s=0.
+\end{equation}
+%
+\item Constitutive equation
+%
+\begin{equation}
+\label{eq:consti}
+\boldsymbol{\sigma}=-p\vec{I}+2\eta \vec{D}
+\end{equation}
+\end{itemize}
+%
+
+\subsubsection{Weak form}
+
+Define
+\begin{eqnarray}
+\notag
+\mathsf{W}_{\vec{u}_{\Gamma}}&=&\{\vec{v}\in H^{1}(\Omega)\ |\
+\vec{v}=\vec{u}_{\Gamma}\ \text{on}\ \Gamma\}\\
+\notag
+\mathsf{W}_{0}&=&\{\vec{v}\in H^{1}(\Omega)\ |\
+\vec{v}=0\ \text{on}\ \Gamma\}
+\end{eqnarray}
+
+Find $\vec{u}\in \mathsf{W}_{\vec{u}_{\Gamma}}$,
+$p\in L^{2}(\Omega)$ such that
+\begin{equation}
+\label{eq:ficti1}
+-\int_{\Omega}p\nabla\cdot\vec{v}\text{d}\vec{x}
++\int_{\Omega}2\eta\vec{D[u]}:\vec{D[v]}\text{d}\vec{x}
+=0
+\end{equation}
+\begin{equation}
+\label{eq:ficti2}
+\int_{\Omega}q\nabla\cdot\vec{u}\text{d}\vec{x}=0,
+\end{equation}
+for all $\vec{v}\in\mathsf{W}_{0}$,
+ and $q\in L^2(\Omega)$. 
+
+\subsection{Discretization}
+\subsubsection{Discretization of variables}
+We used the four node quadrateral element with constant element pressure
+of the Q$_{1}$P$_{0}$ element family following Yu et al.\footnote{
+Z. Yu, N. Phan-Thien, Y. Fan, R. I. Tanner: Viscoelastic
+mobility problem of a system of particles, J. Non-Newtonian
+Fluid Mechanics, \textbf{104}, 87-124 (2002)} (2002).
+In this case, shape functions for velocity interpolation are simple
+bilinear function:
+\begin{eqnarray}
+\notag
+N_{1}(\xi,\eta)&=&\frac{1}{4}(1-\xi)(1-\eta)\\
+\notag
+N_{2}(\xi,\eta)&=&\frac{1}{4}(1-\xi)(1+\eta)\\
+\notag
+N_{3}(\xi,\eta)&=&\frac{1}{4}(1+\xi)(1+\eta)\\
+\notag
+N_{4}(\xi,\eta)&=&\frac{1}{4}(1+\xi)(1-\eta)
+\end{eqnarray}
+and, for pressure,
+\begin{equation}
+\notag
+N_{p}=1.
+\end{equation}
+By defining the followings for the deviatoric stress tensor,
+the rate of deformation tensor and the viscosity,
+\begin{eqnarray}
+\notag
+\{ \boldsymbol{\tau} \}^{T}&=&\{ \tau_{xx}\quad \tau_{yy}\quad \tau_{xy} \}^{T} \\
+\notag
+\{ \mathbf{D} \}^{T}&=&\{ D_{xx}\quad D_{yy}\quad 2D_{xy} \}^{T} \\
+\notag
+[ \mu ]&=&\text{diag}(2\mu,\quad 2\mu,\quad \mu),
+\end{eqnarray}
+the constitutive equation can be written as
+\begin{equation}
+\notag
+\{ \boldsymbol{\tau} \}=[ \mu ]\{ \mathbf{D} \}
+\end{equation}
+%
+Introducing nodal velocity in an element,
+\begin{equation}
+\notag
+\{ \mathbf{v} \}_{e}^{T}=
+\{ u_{1}\ v_{1}\ u_{2}\ v_{2}\ u_{3}\ v_{3}\ u_{4}\ v_{4}\}^{T}
+\end{equation}
+the velocity can be interpolated as follows:
+\begin{equation}
+\notag
+\begin{bmatrix}
+u \\ v
+\end{bmatrix}=
+[N]\{ \mathbf{v} \}_{e}
+\end{equation}
+where
+\begin{equation}
+\notag
+[N]=\begin{bmatrix}
+N_{1}\ &0\ &N_{2}\ &0\ &N_{3}\ &0\ &N_{4}\ &0 \\
+0\ &N_{1}\ &0\ &N_{2}\ &0\ &N_{3}\ &0\ &N_{4}
+\end{bmatrix}.
+\end{equation}
+With $[N']$ defined below,
+\begin{equation}
+\notag
+[N']=\begin{bmatrix}
+N_{1,x}\ &0\ &N_{2,x}\ &0\ &N_{3,x}\ &0\ &N_{4,x}\ &0 \\
+0\ &N_{1,y}\ &0\ &N_{2,y}\ &0\ &N_{3,y}\ &0\ &N_{4,y} \\
+N_{1,y}\ &N_{1,x}\ &N_{2,y}\ &N_{2,x}\ &N_{3,y}\ &N_{3,x}\ &N_{4,y}\ &N_{4,x}
+\end{bmatrix}
+\end{equation}
+we have the following equation for discretization of the rate of
+deformation tensor
+\begin{equation}
+\notag
+\{ \mathbf{D} \}=[N']\{ \mathbf{v} \}_{e}.
+\end{equation}
+%
+Finally, trace of the rate of
+deformation tensor can be written as
+\begin{equation}
+\notag
+D_{ii}=\{h\}^{T}\{\mathbf{D}\}=\{h\}^{T}[N']\{ \mathbf{v} \}_{e}
+\end{equation}
+where $\{h\}^{T}=\{1\ 1\ 0\}^{T}$.
+%
+\subsection{Element matrix equation}
+Using the variables defined above, one can derive the following
+element matrix equation for Eqs.(\ref{eq:ficti1}--\ref{eq:ficti2}),
+respectively:
+
+For Eq.(\ref{eq:ficti1}),
+\begin{equation}
+\notag
+-\{ \mathbf{v} \}_{e}^{T}
+\left(
+\int_{\Omega_{e}}[N']^{T}\{h\}[N_{p}]\text{d}\mathbf{x}
+\right)\{p\}_{e}
++\{ \mathbf{v} \}_{e}^{T}
+\left(
+\int_{\Omega_{e}}[N']^{T}[\mu][N']\text{d}\mathbf{x}
+\right)\{ \mathbf{u} \}_{e}\\
+=0.
+\end{equation}
+For Eq.(\ref{eq:ficti2}),
+\begin{equation}
+\{q\}_{e}^{T}\left(
+\int_{\Omega_{e}}[N_{p}]^{T}\{h\}^{T}[N']\text{d}\mathbf{x}
+\right)\{ \mathbf{u} \}_{e}=0.
+\end{equation}
+
+In the matrix form,
+\begin{equation}
+\begin{bmatrix}
+K^{e}_{11} & K^{e}_{12} & \cdots & K^{e}_{18} & G^{e}_{1} \\
+K^{e}_{21} & K^{e}_{22} & \cdots & K^{e}_{28} & G^{e}_{2} \\
+\vdots & \vdots & \ddots & \vdots & \vdots \\ 
+K^{e}_{81} & K^{e}_{82} & \cdots & K^{e}_{88} & G^{e}_{8} \\
+G^{e}_{1} & G^{e}_{2} & \cdots & G^{e}_{8} &  0
+\end{bmatrix}
+\begin{pmatrix}
+u_1 \\ v_1 \\ \vdots \\ v_4 \\ -p
+\end{pmatrix}
+=
+\begin{bmatrix}
+f_{1x} \\ f_{1y} \\ \vdots \\ f_{4y} \\ 0
+\end{bmatrix}.
+\end{equation}
+
+
+
+
+
+
+\section{Program MAIN}\label{sec:main}
+\begin{description}
+\item[Function] Main program of 'lin2d'
+\item[Description] This routine calls a number of subroutines:
+\begin{itemize}
+\item Call INIT (\S\ref{sec:init}) to initialize global variables.
+\item Call READIN (\S\ref{sec:readin}) to get inputs from the file
+      '\texttt{input}.'
+\item Evaluate NUMELE (number of elements), NUMNOD (number of nodes),
+and NUMEQN (number of equations).
+\item Call MSHFLD (\S\ref{sec:mshfld}) to construct finite element
+mesh data for fluid domain along with the topological data 
+in elements and nodes.
+\item Call SPECBC (\S\ref{sec:specbc}) to assign boundary condition
+for fluid domain boundary.
+\item Call SHAFUN (\S\ref{sec:shafun}) to obtain value of shape functions
+and their derivatives at all the quadrature points.
+\item For each time step
+  \begin{itemize}
+  \item Call EQNNUM (\S\ref{sec:eqnnum}) to map equation number
+  to each unknown.
+  \item Call FINDRP (\S\ref{sec:findrp}) to find 
+the number of non-zero entries for each row equation and 
+to construct the row pointer for CRS (compressed row storage format).
+  \item Evaluate NKGLBL, size of the global assembled matrix (for
+LINPACK routine).
+  \item For each iteration of viscosity update, solve the
+        velocity field by call SUSFLO (\S\ref{sec:susflo}).
+  \item Call SHRATE (\S\ref{sec:shrate}) to evalute shear rate at node.
+  \item Call OUTPUT (\S\ref{sec:output}) to print output file.
+  \end{itemize}
+\end{itemize}
+\end{description}
+
+\subsection{Header file '\texttt{include.h}'}\label{sec:header}
+\begin{description}
+\item[Function] Define maximum size of arrays or
+constants used in
+the program. This header file is
+included in each subroutine.
+\item[Defined variables]$~$
+\begin{itemize}
+\item MXNOD: maximum number of nodes
+\item MXELE: maximum number of elements
+\item MXEQN: maximum number of (row) equations
+\item MXNX: maximum number of discretization in x direction in the
+fluid domain
+\item MXNY: maximum number of discretization in y direction in the
+fluid domain
+\item MKGLBL: maximum size of 1-D global stiffness matrix (for LINPACK
+routine). MKGLBL should be larger than NKGLBL which is
+determined by NUMEQN*(3*IBW+1) (see \S\ref{sec:main} for details).
+\item NUMQPT: number of quadrature point used.
+\item SKBC: blasting coefficient
+\end{itemize}
+\end{description}
+
+\subsection{Subroutine INIT}\label{sec:init}
+\begin{description}
+\item[Function] Initialize all the array variables.
+\item[Input variables] All array variables which are used globally.
+\begin{itemize}
+\item IELNOD: element connectivity
+\item XLAYBD,YLAYBD: layer information data (location of bounding layers in
+each direction)
+\item XCORD,YCORD: nodal coordinate
+\item NADJEL: number of element surrounding a node
+\item IADJEL: array of surrounding element number for a node
+\item NCPJEL: number of collocation point in a element
+\item ICPJEL: array of collocation point number in a element
+\item IEQNOD: equation number of each degree of freedom of node
+\item IEQELE: equation number of element
+\item NPBC: boundary condition code for each d.o.f. of velocity node
+\item UX,UY: value of boundary condition for each d.o.f. of velocity node
+\item BCLTS: value of boundary condition given by user
+(see \S\ref{sec:specbc})
+\item SF: value of shape function and its derivatives at quadrature points.
+\item WT: weight of quadrature integral at quadrature point.
+\item SKGLBL:1-D form of global stiffness matrix.
+\end{itemize}
+\item[Output variables] Initialized variables.
+\end{description}
+
+\subsection{Subroutine READIN}\label{sec:readin}
+\begin{description}
+\item[Function] Read input from the file
+'\texttt{input}(See \S\ref{sec:input})'.
+\item[Output variables]$~$
+\begin{itemize}
+\item XH,YH: $x$ and $y$ coordinate of right and upper faces.
+\item NX,NY: number of discretization for each direction
+\item IBCNUM: index of boundary condition
+\item BCLTS: value of boundary condition given by user (see \S\ref{sec:specbc})
+\item DELT,NTSTEP: time step ($\delta t$) and number of time step
+\item VISCA: viscosity
+\item PLCOEF: power-law index
+\item EPSIIA: reference viscosity (for low shear region)
+\item CCRITERIA: convergence criteria for viscosity update
+\item NTRVSC: maximum number of iteration for viscosity update
+\end{itemize}
+\end{description}
+
+\subsubsection{Template for input file '\texttt{input}'}\label{sec:input}
+\begin{description}
+\item[$~$] $~$\\
+An example of the input file: 
+\begin{verbatim}
+X & Y COORDINATE OF RIGHT AND UPPER FACES
+1d0    1d0
+NUMBER OF DISCRETIZATION IN X & Y DIRECTION
+25      25
+BOUNDARY CONDITION FOR FLUID DOMAIN
+1 0d0 1d0 0d0 0d0
+TIME STEP AND NUMBER OF TIME STEP
+1d-2    0
+VISCOSITY
+1d0
+POWER LAW INDEX
+1d0
+REFERENCE VISCOSITY
+2d-4
+CONVERGENCE CRITERIA FOR VISCOSITY UPDATE
+1d-4
+MAXIMUM NUMBER OF ITERATION FOR VISCOSITY UPDATE
+1
+\end{verbatim}
+\end{description}
+
+
+
+ 
+
+\subsection{Subroutine MSHFLD}\label{sec:mshfld}
+\begin{description}
+\item[Function] Generate mesh (FE data) for fluid domain.
+\item[Input variables] $~$
+\begin{itemize}
+\item XH,YH: right end and upper end position of fluid domain.
+\item NX,NY: Number of discretization in each direction.
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item XLAYBD,YLAYBD: layer information (location of bounding layers
+in each direction)
+\item IELNOD: element connectivity
+\item NADJEL: number of element surrounding a node
+\item IADJEL: array of surrounding element number for a node
+\item XCORD,YCORD: nodal coordinate
+\end{itemize}
+\item[Description]
+We assume that the left lower corner of fluid mesh is always (0,0)
+and that the local node numbering in a element starts from the lower left
+node in the clockwise direction.
+\begin{itemize}
+\item First generate equally distributed bounding layers (XLAYBD, YLAYBD)
+\item For each element, find the global nodal number of
+the lower left end node (IPV1) and the upper right node (IPV2); then
+construct the element connectivity (IELNOD) and
+the nodal coordinate for each node inside element, based on the
+layer information.
+\item Then, construct the element and node topology, i.e. NADJEL \& IADJEL.
+\item Finally, write file '\texttt{fmesh.dat}'.
+\end{itemize}
+\end{description}
+
+\subsubsection{Subroutine FINDIX}\label{sec:findix}
+%
+\begin{description}
+\item[Function] For a given element number,
+find the layer indices.
+\item[Input variables] $~$
+\begin{itemize}
+\item IEL: Element number
+\item NX,NY: Number of layers in each direction
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item IX,IY: Indices of layer containing the point
+\end{itemize}
+\item[Description]
+Element numbering and node numbering swip the y direction first and
+they are very regular. IX is the integer part of
+(IEL/NX), except MOD(IEL,NX) is zero. In that case, we
+we add '1' to the value of integer part (IEL/NX).
+
+IY is determined by MOD(IEL,NX). But, if the value is zero, then
+IY=NY.
+\item[Tip]
+In order to minimize band width of resulting finite element
+matrix, the shorter side is recommended for the y coordinate.
+\end{description}
+
+\subsection{Subroutine SPECBC}\label{sec:specbc}
+\begin{description}
+\item[Fuction] Generate boundary conditions for fluid domain.
+\item[Input variables] $~$
+\begin{itemize}
+\item NX,NY: Number of discretization in each direction.
+\item XLAYBD,YLAYBD: coordinate of each bounding layers
+\item XCORD, YCORD: nodal coordinate
+\item NADJEL: number of surrounding element for each node
+\item IBCNUM: index of boundary condition given.
+\item BCLTS: Two uses depending on IBCNUM. (i) Velocity gradient tensor
+($\vec{L}$) (ii) value of boundary condition (in this case only
+$L_{11}$ is used.)
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item NPBC: boundary condition code for each node
+\item UX,UY: value of boundary condition at each node
+\end{itemize}
+\item[Description]
+This subroutine generate boundary condition for fluid domain.
+The identification of boundary node is done with the value of NADJEL for
+the node. If the value is 4, then the node is inner node; otherwise,
+it must be a boundary node.
+In this program boundary conditions are divided by IBCNUM, index of boundary
+condition, and the components of $\vec{L}$ tensor (BCLTS)
+that are read by the subroutine READIN (\S\ref{sec:readin}).
+Below are descriptions of each case of IBCNUM:
+\begin{itemize}
+\item IBCNUM=0: Uniform flow in the $x$-direction.
+The value of the velocity component $U$ is given by the
+(1,1) component of specified  $\vec{L}$ tensor (BCLTS).
+\item IBCNUM=1: Use velocity gradient tensor and nodal coordinate of
+boundary node to assign boundary condition. That is,
+\begin{equation}
+\notag
+\begin{bmatrix}
+u \\ v
+\end{bmatrix}_{\text{at boundary node}}
+=\vec{L}
+\begin{bmatrix}
+x \\ y
+\end{bmatrix}_{\text{at boundary node}}
+\end{equation}
+\item IBCNUM=2: Use velocity gradient tensor and relative
+nodal coordinate of boundary node centered at the fluid domain
+center to assign boundary condition.
+\begin{equation}
+\notag
+\begin{bmatrix}
+u \\ v
+\end{bmatrix}_{\text{at boundary node}}
+=\vec{L}
+\begin{bmatrix}
+x-x_{c} \\ y-y_{c}
+\end{bmatrix}_{\text{at boundary node}}
+\end{equation}
+where $(x_{c},y_{c})$ is coordinate of fluid domain center.
+\item IBCNUM=3: drag flow driven by upper surface.
+The following boundary condition is specified in the order of
+occurance.
+\begin{itemize}
+\item Upper drag surface: $(u,v)=(L_{11},0)$
+\item Lower surface: $(u,v)=(0,0)$
+\item Left and right surface: $(t_{x},v)=(0,0)$
+\end{itemize}
+\item IBCNUM=4: Pipe flow driven by pressure gradient $\partial p/\partial x$.
+which is given by $L_{11}$. (Therefore, pressure drop is $XH*L_{11}$.)
+Assuming fully developed state,
+\begin{itemize}
+\item Upper and lower surface: $(u,v)=(0,0)$
+\item Left surface: $(t_{x},v)=(2*XH*L_{11}*YH/NY/2,0)$
+\item Right surface: $(t_{x},v)=(0,0)$
+\end{itemize}
+To apply pressure by traction, one should apply work equivalent
+nodal force. Let's say there is a boundary node (say N10) and
+we have two elements (say E1 and E2) surrounding the node.
+Suppose the corresponding
+local node number for the node in each element be 3 and 4. Then
+the value on the forcing term is determined by the following
+equation:
+\begin{eqnarray}
+\notag
+f_{10}&=&\int_{\text{on boundary in E1}} N_{3}\bar{t}dy+
+\int_{\text{on boundary in E2}} N_{4}\bar{t}dy \\
+\notag
+&=&\int_{-1}^{1}(N_{3}+N_{4})\bar{t} d\eta\cdot|\frac{dy}{d\eta}|\\
+\notag
+&=&2\bar{t}|\frac{dy}{d\eta}|
+\end{eqnarray}
+In this case, $\bar{t}=XH*L_{11}$ and
+$|\frac{dy}{d\eta}|=YH/NY/2$.
+\end{itemize}
+The actual boundary condition is stored in (UX,UY) at each boundary node.
+Depending on the value of NPBC of the node, the values in (UX,UY)
+are recognized as either velocity component or traction component.
+Refer Table \ref{tab:1} for summary.
+\begin{itemize}
+\item NPBC=0: non-boundary node
+\item NPBC=1: (UX,UY)=$(t_{x},t_{y})$
+\item NPBC=2: (UX,UY)=$(u,t_{y})$
+\item NPBC=3: (UX,UY)=$(t_{x},v)$
+\item NPBC=4: (UX,UY)=$(u,v)$
+\end{itemize}
+\begin{table}[h]
+\label{tab:1}
+\begin{center}
+\begin{tabular}{c|c|c|c|c}
+\hline
+NPBC & $u$ & $v$ & $t_{x}$ & $t_{y}$ \\
+\hline
+1 & & & O & O \\
+2 & O & &  & O \\
+3 &  & O & O &  \\
+4 & O & O &  &  \\
+\hline
+\end{tabular}
+\end{center}
+\caption{Boundary condition code, NPBC}
+\end{table}
+\item[Notice] To use other boundary condition
+than described here, one should modify this subroutine.
+\end{description}
+
+\subsection{Subroutine SHAFUN}\label{sec:shafun}
+\begin{description}
+\item[Function] Evaluate the values of shape functions and
+their derivatives at all the quadrature point.
+This subroutine contains three functions: SFNLIN (\S\ref{sec:sfnlin}),
+DNDXI1 (\S\ref{sec:dndxi1}), and DNDXI2 (\S\ref{sec:dndxi2}).
+\item[Output variables]$~$
+\begin{itemize}
+\item SF: value of shape functions and derivatives at all the
+quadrature points.
+\item WT: weight values at all the quadrature point
+\end{itemize}
+\item[Description]
+The 9-point quadrature integration has been used. The coordiate value of
+J-th component of I-th quadrature point is stored at QPT(I,J).
+The weight of I-th quadrature point is stored at WT(I,J).
+The values of shape function at the quadrature points are
+evaluated by calling three functions, SFNLIN (\S\ref{sec:sfnlin}),
+DNDXI1 (\S\ref{sec:dndxi1}), and DNDXI2 (\S\ref{sec:dndxi2}).
+
+SF(I,J,K) indicates value of shape function (or its derivatives)
+\begin{itemize}
+\item I: 1: shape function $N_{J}$, 2: derivative of shape function
+$\partial N_{J}/\partial \xi$, 3: derivative of shape function
+$\partial N_{J}/\partial \eta$.
+\item J: J-th shape function (or its derivatives)
+\item K: index of K-th collocation point
+\end{itemize}
+\end{description}
+
+\subsubsection{Function SFNLIN}\label{sec:sfnlin}
+\begin{description}
+\item[Function] Evaluate shape function at given local coordinate
+at a local node.
+\item[Input variables] $~$
+\begin{itemize}
+\item XI,ETA: local coordinate
+\item INOD: local node number
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item SFNLIN: value of (inod-th) shape function at given local coordinate
+\end{itemize}
+\item[Description]
+Shape functions are described as follows:
+\begin{eqnarray}
+\notag
+N_{1}(\xi,\eta)&=&\frac{1}{4}(1-\xi)(1-\eta)\\
+\notag
+N_{2}(\xi,\eta)&=&\frac{1}{4}(1-\xi)(1+\eta)\\
+\notag
+N_{3}(\xi,\eta)&=&\frac{1}{4}(1+\xi)(1+\eta)\\
+\notag
+N_{4}(\xi,\eta)&=&\frac{1}{4}(1+\xi)(1-\eta)
+\end{eqnarray}
+\end{description}
+
+\subsubsection{Function DNDXI1}\label{sec:dndxi1}
+\begin{description}
+\item[Function] Evaluate derivatives of the shape function
+at given local coordinate with respect to $\xi$.
+at a local node.
+\item[Input variables] $~$
+\begin{itemize}
+\item XI,ETA: local coordinate
+\item INOD: local node number
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item SFNLIN: value of (inod-th) derivatives of shape function
+at given local coordinate with respect to $\xi$.
+\end{itemize}
+\item[Description]
+Derivatives of shape functions with respect to $\xi$
+are described as follows:
+\begin{eqnarray}
+\notag
+\frac{\partial N_{1}}{\partial \xi}(\xi,\eta)&=&-\frac{1}{4}(1-\eta)\\
+\notag
+\frac{\partial N_{2}}{\partial \xi}(\xi,\eta)&=&-\frac{1}{4}(1+\eta)\\
+\notag
+\frac{\partial N_{3}}{\partial \xi}(\xi,\eta)&=&\frac{1}{4}(1+\eta)\\
+\notag
+\frac{\partial N_{4}}{\partial \xi}(\xi,\eta)&=&\frac{1}{4}(1-\eta)
+\end{eqnarray}
+\end{description}
+
+\subsubsection{Function DNDXI2}\label{sec:dndxi2}
+\begin{description}
+\item[Function] Evaluate derivatives of the shape function
+at given local coordinate with respect to $\eta$.
+at a local node.
+\item[Input variables] $~$
+\begin{itemize}
+\item XI,ETA: local coordinate
+\item INOD: local node number
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item SFNLIN: value of (inod-th) derivatives of shape function
+at given local coordinate with respect to $\eta$.
+\end{itemize}
+\item[Description]
+Derivatives of shape functions with respect to $\eta$
+are described as follows:
+\begin{eqnarray}
+\notag
+\frac{\partial N_{1}}{\partial \xi}(\xi,\eta)&=&-\frac{1}{4}(1-\xi)\\
+\notag
+\frac{\partial N_{2}}{\partial \xi}(\xi,\eta)&=&\frac{1}{4}(1-\xi)\\
+\notag
+\frac{\partial N_{3}}{\partial \xi}(\xi,\eta)&=&\frac{1}{4}(1+\xi)\\
+\notag
+\frac{\partial N_{4}}{\partial \xi}(\xi,\eta)&=&-\frac{1}{4}(1+\xi)
+\end{eqnarray}
+\end{description}
+
+\subsection{Subroutine EQNNUM}\label{sec:eqnnum}
+\begin{description}
+\item[Function] Set equation number (global degree of freedom) for each
+node and element (pressure).
+\item[Input variables] $~$
+\begin{itemize}
+\item NUMELE: number of elements
+\item NUMNOD: number of nodes
+\item NUMEQN: number of total unknowns
+\item IELNOD: element connectivity
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item IEQNOD: equation number for node (1: $u$, 2: $v$)
+\item IEQELE: equation number for pressure (element pressure)
+\end{itemize}
+\item[Description] The equation number setting is done as follows:
+(i) first assign equation number for each node and for each degree of
+freedom;
+(ii) As soon as four node surrounding one element are finished,
+assign element equation number for pressure;
+\end{description}
+
+\subsection{Subroutine FINDRP}\label{sec:findrp}
+\begin{description}
+\item[Function] Find
+the number of non-zero entries for each row equation and
+to construct the row pointer for CRS (compressed row storage format).
+\end{description}
+
+\subsection{Subroutine SUSFLO}\label{sec:susflo}
+\begin{description}
+\item[Function] At given time step and viscosity update step,
+construct global matrix equation and solve the velocity field.
+\item[Input variables]$~$
+\begin{itemize}
+\item NUMELE: number of elements
+\item NUMNOD: number of nodes
+\item NUMEQN: number of (row) equations
+\item IEQNOD: equation number for each degree of freedom of
+velocity components at each node
+\item IEQELE: equation number of pressure in element
+\item IELNOD: nodal connectivity
+\item NADJEL: number of surrounding elements for a node
+\item IADJEL: surrounding element number for node
+\item NCPJEL: number of collocation point in a element
+\item ICPJEL: collocation point number in a element
+\item XCORD,YCORD: nodal coordinates
+\item NPBC: boundary condition number for each node
+\item UX,UY: nodal values on boundary (either traction force or velocity
+depending on the value in NPBC)
+\item IBW: half band width of global stiffness matrix
+\item NKGLBL: dimension of 1-D array of global stiffness matrix
+\item SF: value of shape function and its derivatives at each quadrature
+points
+\item VISCA: viscosity
+\item PLCOEF: power-law index
+\item EPSIIA: reference viscosity
+\item CCRITERIA: convergence criteria for viscosity update
+\item VPREV: solution vector of previous viscosity update iteration
+\item INFO,IPVT: variables for LINPACK routine
+\item CONVERGE:
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item SKGLBL: 1-D form of global stiffness matrix
+\item FORCE: solution vector (before LINPACK routine, it
+is used for forcing term)
+\item CONVERGE: error norm
+\end{itemize}
+\item[Description]$~$
+\begin{itemize}
+\item In the first part, the subroutine constructs global stiffness matrix
+part for fluid domain by assembling element stiffness matrix for each element.
+In the second part, for given global stiffness matrix, the subroutine
+applies boundary conditions and construct forcing vector; then,
+after normalizing matrix equation, solve the matrix equations
+by 'ma41' routine.
+The belows are detailed description of this subroutine in order:
+\begin{itemize}
+\item For each element
+\begin{itemize}
+\item initialize elememt stiffness matrices
+\item for each collocation points,
+\begin{itemize}
+\item evaulate determinant of element and derivative of shape function
+with respect to global coordinate (subroutine SFDER,\S\ref{sec:sfder}).
+\item update viscosity (if power-law model) based on element
+shear rate ($\dot{\gamma}=\sqrt{2\vec{D}:\vec{D}}$)
+(subroutine UPDVSC, \S\ref{sec:updvsc}).
+\item construct element stiffness matrix (corresponding part of
+each quadrature point is added) (subroutine STIFFM, \S\ref{sec:stiffm}).
+\end{itemize}
+\item Assembly of global stiffness matrix part of fluid domain,
+by adding element stiffness matrix for each element (subroutine
+ASBFLD, \S\ref{sec:asbfld}).
+\end{itemize}
+\item Apply boundary condition for global matrix equation and
+construct forcing vectors (subroutine BCOND, \S\ref{sec:bcond}).
+\item Normalize global matrix equations (subroutine NRMLIZ, \S\ref{sec:nrmliz}).
+\item Solve global matrix equation by MA41 routine
+\item Check convergence (subroutine CKNORM, \S\ref{sec:cknorm}).
+\item Save present solution vector
+\end{itemize}
+\end{itemize}
+\end{description}
+
+\subsubsection{Subroutine SFDER}\label{sec:sfder}
+\begin{description}
+\item[Function]
+Obtain the value of derivative of shape function at
+quadrature point as well as the value of determinant of
+the Jacobian matrix.
+\item[Input variables]$~$
+\begin{itemize}
+\item IQPT: current index of quadrature point
+\item IEL: current element number
+\item NODSEL: element connectivity of current element
+\item SF: value of shape function or its derivatives w.r.t local coordinate
+       at quadrature point
+\item XCORD,YCORD: nodal coordinate
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item DETJ: determinant of Jacobian matrix evaluated at given
+quadrature point in a given element
+\item DNDX1: derivative of shape function $\partial N_{i}/\partial x$
+evaluated at quadrature point
+in a given element
+\item DNDX2: derivative of shape function $\partial N_{i}/\partial y$
+evaluated at quadrature point
+in a given element
+\end{itemize}
+\item[Description] In this subroutine, the 2$\times$2 Jacobian matrix is first
+constructed; then the determinant of the matrix is solved; then
+inverse of the Jacobian matrix is constructed; and finally,
+the value of the derivatives of the shape function w.r.t. global
+coordinate is solved at the quadrature point.
+\begin{itemize}
+\item Jacobian matrix at quadrature point (QPT)
+\begin{equation}
+\notag
+\vec{J}=
+\left.\begin{bmatrix}
+\frac{\partial x}{\partial \xi} & \frac{\partial y}{\partial \xi} \\
+\frac{\partial x}{\partial \eta} & \frac{\partial y}{\partial \eta}
+\end{bmatrix}\right|_{QPT}=
+\left.
+\begin{bmatrix}
+\sum_{i}\frac{\partial N_{i}}{\partial \xi}x_{i} &
+\sum_{i}\frac{\partial N_{i}}{\partial \xi}y_{i} \\
+\sum_{i}\frac{\partial N_{i}}{\partial \eta}x_{i} &
+\sum_{i}\frac{\partial N_{i}}{\partial \eta}y_{i}
+\end{bmatrix}\right|_{QPT}
+\end{equation}
+\item Determinant of Jacobian matrix
+\begin{equation}
+\notag
+|\vec{J}|=J_{11}J_{22}-J_{12}J_{21}
+\end{equation}
+\item Inverse of Jacobian matrix
+\begin{equation}
+\notag
+\vec{J}^{-1}=\frac{1}{|\vec{J}|}
+\begin{bmatrix}
+J_{22} & -J_{12} \\ -J_{21} & J_{11}
+\end{bmatrix}
+\end{equation}
+\item Value of derivative of shape function w.r.t. global coordinate
+at quadrature point
+\begin{equation}
+\notag
+\begin{bmatrix}
+N_{i,x} \\ N_{i,y}
+\end{bmatrix}
+=\vec{J}^{-1}
+\begin{bmatrix}
+N_{i,\xi} \\ N_{i,\eta}
+\end{bmatrix}
+\end{equation}
+\end{itemize}
+\end{description}
+
+\subsubsection{Subroutine UPDVSC}\label{sec:updvsc}
+\begin{description}
+\item[Function] Update viscosity based on the previous velocity.
+Currently, only the Power-law model is available.
+\item[Input variables]$~$
+\begin{itemize}
+\item IEQNOD: equation number of each degree of freedom at node
+\item NODSEL: element connectivity of a given element
+\item DNDX1,DNDX2: derivative of shape function w.r.t. global coordinate, x \& y
+\item VPREV: previous solution vector
+\item VISCA: viscosity constant, $\eta$
+\item PLCOEF: Power-law index, $n$ (If $n$=1, the Newtonian model and
+$\mu=\eta$.)
+\item EPSIIA: reference viscosity, $\eta_{0}$
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item VISC: evaluated viscosity in an element, $\mu$
+\end{itemize}
+\item[Description]
+The subroutine first solves component of the rate of deformation
+tensor \textbf{D} and then obtain the total shear rate.
+\begin{itemize}
+\item Rate of deformation tensor \textbf{D}
+\begin{equation}
+\notag
+\begin{bmatrix}
+D_{11} \\ D_{22} \\ D_{12}
+\end{bmatrix}=
+\begin{bmatrix}
+u_{,x}\\
+v_{,y}\\
+(u_{,y}+v_{,x})/2
+\end{bmatrix}=
+\begin{bmatrix}
+\sum_{i}N_{i,x}u_{i}\\
+\sum_{i}N_{i,y}v_{i}\\
+\{\sum_{i}(N_{i,y}u_{i}+N_{i,x}v_{i})\}/2
+\end{bmatrix}
+\end{equation}
+\item Total shear rate
+\begin{equation}
+\notag
+\dot{\gamma}=(2\vec{D}:\vec{D})^{\frac{1}{2}}=(2(D_{11}^{2}+2D_{12}^{2}
++D_{22}^{2}))^{\frac{1}{2}}
+\end{equation}
+\item Power-law model
+\begin{equation}
+\notag
+\mu=\eta\dot{\gamma}^{n-1}
+\end{equation}
+\end{itemize}
+\end{description}
+
+\subsubsection{Subroutine STIFFM}\label{sec:stiffm}
+\begin{description}
+\item[Function] Evaluate element stiffness matrix component
+for $(u,v,p)$ (at a quadrature point) in a given element
+\item[Input variables]$~$
+\begin{itemize}
+\item IQPT: current quadrature point
+\item WT: weight associated with quadrature point
+\item DETJ: determinant of jacobian matrix at the quadrature point
+\item VISC: viscosity of current element
+\item DNDX1,DNDX2: value of derivatives of shape function
+w.r.t. global coordiate at the quadrature point
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item SKELEM: submatrix of element stiffness matrix that corresponding
+the velocity degree of freedom
+\item SPELEM: subvector of element stiffness matrix that corresponding
+the pressure degree of freedom
+\end{itemize}
+\item[Description]
+Each component of element stiffness matrix is obtained at the
+present quadrature point. The component of element stiffness matrix
+has been divided into 5 different kinds. For the component
+related to velocity degree of freedom, we have 3 different kind; and
+for the component related to pressure degree of freedom, we have
+2 different kinds, depending on each degree of freedom of corresponding node.
+
+Three different kinds of element stiffness matrix
+components related to velocity degree of freedom are
+\begin{itemize}
+\item For $(u_{i},u_{j})$ case,
+ISK=1 (i,j: local node numbers): No. of term = 16
+\begin{equation}
+\notag
+K=\mu |\vec{J}| \left(
+2 N_{i,x}N_{j,x}+N_{i,y}N_{j,y}
+\right)
+\end{equation}
+\item For $(v_{i},v_{j})$ case,
+ISK=2 (i,j: local node numbers): No. of term = 16
+\begin{equation}
+\notag
+K=\mu |\vec{J}| \left(
+N_{i,x}N_{j,x}+ 2 N_{i,y}N_{j,y}
+\right)
+\end{equation}
+\item For $(u_{i},v_{j})$ or $(v_{i},u_{j})$ case,
+ISK=1 (i,j: local node numbers)
+: No. of term = 32
+\begin{equation}
+\notag
+K=\mu |\vec{J}| \left(
+N_{i,x}N_{j,y}
+\right)
+\end{equation}
+\end{itemize}
+evaluated at the given quadrature point.
+
+Two different kind of element stiffness matrix
+components related to element pressure are
+\begin{itemize}
+\item For $u_{i}$ case (i: local node number),
+\begin{equation}
+\notag
+G=|\vec{J}| \left( N_{i,x} \right)
+\end{equation}
+\item For $v_{i}$ case (i: local node number),
+\begin{equation}
+\notag
+G=|\vec{J}| \left( N_{i,y} \right)
+\end{equation}
+\end{itemize}
+evaluated at the given quadrature point.
+\end{description}
+
+\subsubsection{Subroutine ASBFLD}\label{sec:asbfld}
+\begin{description}
+ \item[Function] Assembly of global stiffness matrix for
+ velocity and pressure degree of freedom.
+ Since global stiffness matrix SKGLBL is a 1-D vector (for LINPACK
+ subroutine), a function I2DT1D(\S\ref{sec:j2dt1d}) is added at the end of
+ subroutine, which transforms 2-D banded matrix components into
+ 1-D vector component.
+ \item[Input variables]$~$
+ \begin{itemize}
+  \item IEL: current element number
+  \item NODSEL: element connectivity of current element
+  \item IEQNOD: array of equation number of each degree of freedom
+              of velocity at node.
+  \item IEQELE: array of equation number of element pressure
+  \item SKELEM: element stiffness matrix related to velocity component
+  \item SPELEM: element stiffness matrix related to pressure
+  \item IBW: half bandwidth of global assembled stiffness matrix
+ \end{itemize}
+ \item[Output variables]$~$
+ \begin{itemize}
+  \item SKGLBL: 1-D vector form of global assembled stiffness matrix
+  (assembly for fluid domain only in this subroutine)
+  \end{itemize}
+  \item[Description] Below the assembly procedures are described.
+  For a given element,
+  \begin{itemize}
+  \item \textit{First consider row equations for velocity degree
+  of freedom} associated with node.
+  \begin{itemize}
+   \item For each node in the element, find equation number of
+   each degree of freedom of velocity component. The value is the row equation
+   number of global stiffness matrix.
+   Again, for each node in the element, find equation
+   number of each degree of freedom of velocity component. The value
+   defines the column number in the row equation.
+   \item For each set of degree of freedom, find a proper submatrix component
+   (see \S\ref{sec:stiffm}(stiffm.f) for details.)
+   \item For given row and column number, find the appropriate location of
+   of 1-D vector component for this 2-D matrix component (function I2DT1D)
+   and add to the existing value there.
+   \item Now consider the column data in this row which is
+   related to the pressure. Find the equation number of element pressure, then
+   this number defines column number for the pressure component.
+   Using the same procedures above, find the 1-D location using
+   the function J2DT1D.
+   Finally, add to the existing value there.
+  \end{itemize}
+  \item \textit{Secondly consider row equation corresponding to
+  the element pressure.}
+  \begin{itemize}
+   \item Find the equation number for the element pressure, then
+   this number defines row equation number.
+   \item For each component of velocity node, obtain the
+   corresponding equation number, then this value defines column number.
+   With the row and column number, find the 1-D location using
+   the function I2DT1D.
+   Finally, add to the existing value there.
+  \end{itemize}
+ \end{itemize}
+\end{description}
+
+\subsubsection{Function J2DT1D}\label{sec:j2dt1d}
+\begin{description}
+\item[Function]
+Find column index to form COO (Compressed Coordinate Format) from
+CRS (Compressed Row Storage).
+\end{description}
+
+\subsubsection{Subroutine BCOND}\label{sec:bcond}
+\begin{description}
+\item[Function] Apply boundary condition to global matrix equation.
+\item[Input variables] $~$ 
+\begin{itemize}
+\item NUMNOD: number of nodes 
+\item NUMELE: number of elements
+\item NUMEQN: number of equations
+\item IEQNOD: equation number for each degree of freedom of velocity
+at node
+\item IEQELE:  equation number of element pressure
+\item NPBC: boundary condition code (see \S\ref{sec:specbc})
+\item UX,UY: value of boundary condition at each degree of
+freedom of velocity at node (see \S\ref{sec:specbc})
+\item IBW: half band width of global matrix
+\item SKBC: blasting coefficient (defined in '\texttt{include.h}')
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item SKGLBL: global stiffness matrix
+\item FORCE: global forcing vector
+\end{itemize}
+\item[Description]
+For each degree of freedom of velocity node equation,
+if tranction is prescribed, then
+\begin{itemize}
+\item put the traction value to the corresponding forcing term.
+\end{itemize}
+or, if velocity is prescribed, then
+\begin{itemize}
+\item use usual blasting technique.
+\end{itemize}
+\item[Notice] 
+If the traction force is not constant over the
+boundary, one should use the work-equivalent nodal force.
+\end{description}
+
+\subsubsection{Subroutine NRMLIZ}\label{sec:nrmliz}
+\begin{description}
+\item[Function] Normalize global matrix equation.
+\item[Input variables] $~$
+\begin{itemize}
+\item NUMEQN: number of equations
+\item IBW: half band width of global stiffness matrix.
+\item SKGLBL: global stiffness matrix
+\item FORCE: forcing term of global matrix equation
+\end{itemize}
+\item[Output variables] $~$
+\begin{itemize}
+\item SKGLBL: normalized global stiffness matrix
+\item FORCE: normalized forcing term of global matrix equation
+\end{itemize}
+\item[Description] If there is an component greater than one
+in the row equation, then divide the row equation by the
+maximum value on the row to give normalized row equation.
+\end{description}
+
+\subsubsection{Subroutine MA41}\label{sec:ma41}
+\begin{description}
+\item[Function] HSL MA41 routine to solve global matrix equation.
+\end{description}
+
+\subsubsection{Subroutine CKNORM}\label{sec:cknorm}
+\begin{description}
+\item[Function] Evaluate the error norm (for non-Newtonian material).
+\item[Input variables] $~$
+\begin{itemize}
+\item NUMEQN: number of equations
+\item NUMNOD: number of nodes
+\item VPREV: previous solution vector
+\item FORCE: current solution vector
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item CONVERGENCE: error norm
+\end{itemize}
+\item[Description]
+The error norm in this subroutine is the usual 2-norm based on
+each degree of freedom of velocity.
+\end{description}
+
+\subsection{Subroutine SHRATE}\label{sec:shrate}
+\begin{description}
+\item[Function] Evaluate nodal shear rates
+($\dot{\gamma}=\sqrt{2\vec{D}:\vec{D}}$) based on the
+present solution vector.
+\item[Input variables]$~$
+\begin{itemize}
+\item NUMNOD: number of nodes
+\item IELNOD: element connectivity
+\item NADJEL: number of surrounding elements for a node
+\item IADJEL: surrounding element number for a node
+\item IEQNOD: equation number of each degree of freedom of
+velocity components at a node
+\item XCORD,YCORD: nodal coordinate
+\item FORCE: solution vector
+\end{itemize}
+\item[Output variables]$~$
+\begin{itemize}
+\item TNDSRT: node averaged nodal shear rate
+\item TELSRT: element averaged nodal shear rate
+\end{itemize}
+\item[Description]
+This subroutine calculate two kinds of nodal shear rates.
+One is node averaged nodal shear rate (TNDSRT)
+and the other is element averaged nodal shear rate (TELSRT).
+TNDSRT is evaluated by averaging shear rates at the corresponding
+local node in each surrounding element of a node,
+whereas TELSRT is obtained by averaging shear rates at
+the element center in each surrounding element of a node.
+One could expect
+more exact contour plot for TNDSRT and
+more smooth contour plot for TELSRT.
+\end{description}
+
+\subsection{Subroutine OUTPUT}\label{sec:output}
+\begin{description}
+\item[Function] Writing output files at each time step
+\item[Input variables]$~$
+\begin{itemize}
+\item ITSTEP: current time step
+\item NUMNOD: number of nodes
+\item NUMELE: number of elements
+\item IELNOD: element connectivity
+\item NADJEL: number of surrounding elements of a node
+\item IADJEL: surrounding element number of a node
+\item IEQNOD: equation number of each degree of freedom
+              of velocity components associated with a node
+\item IEQELE: equation number of element pressure
+\item NX,NY: number of discretization in each direction
+\item XLAYBD,YLAYBD: layer boundary informations in each direction
+\item XCORD,YCORD: nodal coordinates
+\item IBCNUM: index of boundary condition (SPECBC, \S\ref{sec:specbc})
+\item BCLTS: boundary condition value (SPECBC, \S\ref{sec:specbc})
+\item FORCE: solution vector
+\item TNDSRT: node averaged shear rate at a node, $\dot{\gamma}_{n}$
+\item TELSRT: element averaged shear rate at a node, $\dot{\gamma}_{e}$
+\end{itemize}
+\item[Output variables] None.
+\item[Local variables] PRENOD: element averaged nodal pressure.
+\end{description}
+
+
+
+
+
+
+
+
+
+\end{document}

@@ -1,0 +1,171 @@
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C     subroutine SHAFUN 
+C     - obtain value of shape functions and their derivatives
+C       at the quadrature points
+C       * 9 point quadrature rule has been used.
+C     - programmed by W.R. Hwang, 03-01-2005, RMP, GSNU
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C
+      SUBROUTINE SHAFUN (SF,WT)
+      IMPLICIT NONE
+C
+      INCLUDE 'include.h'
+C
+C....<SF(I,J,K) means
+C....    I: 1: shape function, 
+C....       2: derivative of shape function w.r.t. xi
+C....       3: derivative of shape function w.r.t. eta
+C....    J: 1: N1, 2: N2, 3: N3, 4: N4
+C....    K: K-th quadrature point>
+C
+      DOUBLE PRECISION SF(3,4,NUMQPT),WT(NUMQPT)
+C
+      INTEGER INOD,IQPT
+C
+      DOUBLE PRECISION QPT(NUMQPT,2),VP,WA,WB,WC
+      DOUBLE PRECISION SFNLIN,DNDXI1,DNDXI2
+C
+      VP=SQRT(6.d-1)
+      WA=64.d0/81.d0
+      WB=40.d0/81.d0
+      WC=25.d0/81.d0
+C
+      QPT(1,1)=-VP           
+      QPT(1,2)=-VP           
+C
+      QPT(2,1)=0d0
+      QPT(2,2)=-VP
+C
+      QPT(3,1)=VP
+      QPT(3,2)=-VP
+C
+      QPT(4,1)=-VP
+      QPT(4,2)=0d0
+C
+      QPT(5,1)=0d0
+      QPT(5,2)=0d0
+C
+      QPT(6,1)=VP
+      QPT(6,2)=0d0
+C
+      QPT(7,1)=-VP
+      QPT(7,2)=VP
+C
+      QPT(8,1)=0d0
+      QPT(8,2)=VP
+C
+      QPT(9,1)=VP
+      QPT(9,2)=VP
+C
+      WT(1)=WC
+      WT(2)=WB
+      WT(3)=WC
+      WT(4)=WB
+      WT(5)=WA
+      WT(6)=WB
+      WT(7)=WC
+      WT(8)=WB
+      WT(9)=WC
+C
+      DO INOD=1,4
+         DO IQPT=1,NUMQPT
+            SF(1,INOD,IQPT)=SFNLIN(QPT(IQPT,1),QPT(IQPT,2),INOD)
+            SF(2,INOD,IQPT)=DNDXI1(QPT(IQPT,1),QPT(IQPT,2),INOD)
+            SF(3,INOD,IQPT)=DNDXI2(QPT(IQPT,1),QPT(IQPT,2),INOD)
+         ENDDO
+      ENDDO
+C
+      RETURN
+      END
+C
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C     function SFNLIN 
+C     - shape function w.r.t local coordinate
+C     - programmed by W.R. Hwang, 03-01-2005, RMP, GSNU
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C
+      DOUBLE PRECISION FUNCTION SFNLIN (XI,ETA,INOD)
+      IMPLICIT NONE
+C
+      INTEGER INOD
+      DOUBLE PRECISION XI,ETA
+C
+      GOTO (201,202,203,204), INOD
+C
+201   SFNLIN=(1.d0-XI)*(1.d0-ETA)/4.d0
+      GOTO 300
+C
+202   SFNLIN=(1.d0-XI)*(1.d0+ETA)/4.d0
+      GOTO 300
+C
+203   SFNLIN=(1.d0+XI)*(1.d0+ETA)/4.d0
+      GOTO 300
+C
+204   SFNLIN=(1.d0+XI)*(1.d0-ETA)/4.d0
+C
+300   CONTINUE
+C
+      RETURN
+      END
+C
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C     function DNDXI1 
+C     - derivative of shape function w.r.t local coordinate xi
+C     - programmed by W.R. Hwang, 03-01-2005, RMP, GSNU
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C
+      DOUBLE PRECISION FUNCTION DNDXI1 (XI,ETA,INOD)
+      IMPLICIT NONE
+C
+      INTEGER INOD
+      DOUBLE PRECISION XI,ETA
+C
+      GOTO (201,202,203,204), INOD
+C
+201   DNDXI1=-(1.d0-ETA)/4.d0
+      GOTO 300
+C
+202   DNDXI1=-(1.d0+ETA)/4.d0
+      GOTO 300
+C
+203   DNDXI1=(1.d0+ETA)/4.d0
+      GOTO 300
+C
+204   DNDXI1=(1.d0-ETA)/4.d0
+C
+300   CONTINUE
+C
+      RETURN
+      END
+C
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C     function DNDXI2 
+C     - derivative of shape function w.r.t local coordinate eta
+C     - programmed by W.R. Hwang, 03-01-2005, RMP, GSNU
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C
+      DOUBLE PRECISION FUNCTION DNDXI2 (XI,ETA,INOD)
+      IMPLICIT NONE
+C
+      INTEGER INOD
+      DOUBLE PRECISION XI,ETA
+C
+      GOTO (201,202,203,204), INOD
+C
+201   DNDXI2=-(1.d0-XI)/4.d0
+      GOTO 300
+C
+202   DNDXI2=(1.d0-XI)/4.d0
+      GOTO 300
+C
+203   DNDXI2=(1.d0+XI)/4.d0
+      GOTO 300
+C
+204   DNDXI2=-(1.d0+XI)/4.d0
+C
+300   CONTINUE
+C
+      RETURN
+      END
+C
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012

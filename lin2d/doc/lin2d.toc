@@ -1,0 +1,33 @@
+\contentsline {section}{\numberline {1}FE formulation and discretization}{3}
+\contentsline {subsection}{\numberline {1.1}FE formulation}{3}
+\contentsline {subsubsection}{\numberline {1.1.1}Strong form}{3}
+\contentsline {subsubsection}{\numberline {1.1.2}Weak form}{3}
+\contentsline {subsection}{\numberline {1.2}Discretization}{4}
+\contentsline {subsubsection}{\numberline {1.2.1}Discretization of variables}{4}
+\contentsline {subsection}{\numberline {1.3}Element matrix equation}{5}
+\contentsline {section}{\numberline {2}Program MAIN}{6}
+\contentsline {subsection}{\numberline {2.1}Header file '\texttt {include.h}'}{7}
+\contentsline {subsection}{\numberline {2.2}Subroutine INIT}{7}
+\contentsline {subsection}{\numberline {2.3}Subroutine READIN}{8}
+\contentsline {subsubsection}{\numberline {2.3.1}Template for input file '\texttt {input}'}{9}
+\contentsline {subsection}{\numberline {2.4}Subroutine MSHFLD}{10}
+\contentsline {subsubsection}{\numberline {2.4.1}Subroutine FINDIX}{11}
+\contentsline {subsection}{\numberline {2.5}Subroutine SPECBC}{12}
+\contentsline {subsection}{\numberline {2.6}Subroutine SHAFUN}{15}
+\contentsline {subsubsection}{\numberline {2.6.1}Function SFNLIN}{15}
+\contentsline {subsubsection}{\numberline {2.6.2}Function DNDXI1}{16}
+\contentsline {subsubsection}{\numberline {2.6.3}Function DNDXI2}{17}
+\contentsline {subsection}{\numberline {2.7}Subroutine EQNNUM}{18}
+\contentsline {subsection}{\numberline {2.8}Subroutine FINDRP}{18}
+\contentsline {subsection}{\numberline {2.9}Subroutine SUSFLO}{18}
+\contentsline {subsubsection}{\numberline {2.9.1}Subroutine SFDER}{21}
+\contentsline {subsubsection}{\numberline {2.9.2}Subroutine UPDVSC}{22}
+\contentsline {subsubsection}{\numberline {2.9.3}Subroutine STIFFM}{24}
+\contentsline {subsubsection}{\numberline {2.9.4}Subroutine ASBFLD}{25}
+\contentsline {subsubsection}{\numberline {2.9.5}Function J2DT1D}{27}
+\contentsline {subsubsection}{\numberline {2.9.6}Subroutine BCOND}{27}
+\contentsline {subsubsection}{\numberline {2.9.7}Subroutine NRMLIZ}{29}
+\contentsline {subsubsection}{\numberline {2.9.8}Subroutine MA41}{29}
+\contentsline {subsubsection}{\numberline {2.9.9}Subroutine CKNORM}{29}
+\contentsline {subsection}{\numberline {2.10}Subroutine SHRATE}{30}
+\contentsline {subsection}{\numberline {2.11}Subroutine OUTPUT}{31}

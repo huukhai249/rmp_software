@@ -1,0 +1,60 @@
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C     subroutine UPDVSC 
+C     - update viscosity at given element based on previous
+C       velocity result
+C     - If newtonian constitutive equation is used, VISC=VISCA
+C     - programmed by W.R. Hwang, 03-01-2005, RMP, GSNU
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
+C
+      SUBROUTINE UPDVSC (IEQNOD,NODSEL,
+     .                   DNDX1,DNDX2,
+     .                   VPREV,
+     .                   VISCA,PLCOEF,EPSIIA,
+     .                   VISC)
+      IMPLICIT NONE
+C
+      INCLUDE 'include.h'
+C
+      INTEGER IEQNOD(MXNOD,2),NODSEL(4)
+C
+      DOUBLE PRECISION DNDX1(4),DNDX2(4),
+     .       VPREV(MXEQN),
+     .       VISCA,PLCOEF,EPSIIA,
+     .       VISC
+C
+      INTEGER INOD,IEQ1,IEQ2
+C
+      DOUBLE PRECISION EPS11,EPS22,EPS12,EPSEFF
+C
+C....<component of rate of deformation tensor>
+C
+      EPS11=0d0
+      EPS22=0d0
+      EPS12=0d0
+C
+      DO INOD=1,4
+C
+         IEQ1=IEQNOD(NODSEL(INOD),1)
+         IEQ2=IEQNOD(NODSEL(INOD),2)
+C
+         EPS11=EPS11+DNDX1(INOD)*VPREV(IEQ1)
+         EPS22=EPS22+DNDX2(INOD)*VPREV(IEQ2)
+         EPS12=EPS12
+     .        +(DNDX2(INOD)*VPREV(IEQ1)+DNDX1(INOD)*VPREV(IEQ2))/2d0
+C
+      ENDDO
+C
+C....<total shear rate>
+C
+      EPSEFF=SQRT(2d0*(EPS11**2+EPS22**2+2d0*EPS12**2))
+C
+C....<viscosity>
+C
+      IF (EPSEFF.LT.EPSIIA) EPSEFF=EPSIIA
+C
+      VISC=VISCA*EPSEFF**(PLCOEF-1d0)
+C
+      RETURN
+      END
+C
+C23456CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC012
